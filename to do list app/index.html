@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced To-Do App</title>
+
+<style>
+:root {
+    --bg-color: linear-gradient(135deg, #667eea, #764ba2);
+    --card-bg: #ffffff;
+    --text-color: #333;
+    --button-color: #764ba2;
+}
+
+body.dark {
+    --bg-color: linear-gradient(135deg, #141e30, #243b55);
+    --card-bg: #1e1e2f;
+    --text-color: #f1f1f1;
+    --button-color: #00c6ff;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    transition: 0.4s;
+}
+
+.container {
+    background: var(--card-bg);
+    width: 420px;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    transition: 0.4s;
+}
+
+h1 {
+    text-align: center;
+    color: var(--text-color);
+    margin-bottom: 15px;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.counter {
+    font-size: 14px;
+    color: var(--text-color);
+}
+
+.toggle-dark {
+    cursor: pointer;
+    font-size: 14px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--button-color);
+    color: white;
+    border: none;
+}
+
+form {
+    display: flex;
+    margin-top: 15px;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 2px solid #ccc;
+    font-size: 14px;
+}
+
+button.add-btn {
+    background: var(--button-color);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+li {
+    background: #f2f2f2;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.3s;
+}
+
+body.dark li {
+    background: #2c2c3e;
+}
+
+li.completed {
+    text-decoration: line-through;
+    background: #b7e4c7;
+}
+
+.actions button {
+    margin-left: 5px;
+    border: none;
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    color: white;
+}
+
+.complete-btn { background: #28a745; }
+.delete-btn { background: #dc3545; }
+
+.complete-btn:hover { opacity: 0.8; }
+.delete-btn:hover { opacity: 0.8; }
+
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(-5px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="top-bar">
+        <div class="counter">Tasks Left: <span id="task-count">0</span></div>
+        <button class="toggle-dark" id="dark-mode-btn">🌙 Dark</button>
+    </div>
+
+    <h1>✨ Smart To-Do</h1>
+
+    <form id="todo-form">
+        <input type="text" id="task-input" placeholder="Enter your task..." required>
+        <button type="submit" class="add-btn">Add</button>
+    </form>
+
+    <ul id="task-list"></ul>
+</div>
+
+<!-- Sound Effects -->
+<audio id="add-sound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="complete-sound" src="https://www.soundjay.com/buttons/sounds/button-09.mp3"></audio>
+<audio id="delete-sound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+const form = document.getElementById("todo-form");
+const input = document.getElementById("task-input");
+const taskList = document.getElementById("task-list");
+const taskCount = document.getElementById("task-count");
+const darkModeBtn = document.getElementById("dark-mode-btn");
+
+const addSound = document.getElementById("add-sound");
+const completeSound = document.getElementById("complete-sound");
+const deleteSound = document.getElementById("delete-sound");
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+// Save to Local Storage
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+// Update Counter
+function updateCounter() {
+    const remaining = tasks.filter(task => !task.completed).length;
+    taskCount.textContent = remaining;
+}
+
+// Render Tasks
+function renderTasks() {
+    taskList.innerHTML = "";
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.classList.add("fade-in");
+        if (task.completed) li.classList.add("completed");
+
+        li.innerHTML = `
+            <span>${task.text}</span>
+            <div class="actions">
+                <button class="complete-btn" data-index="${index}">✔</button>
+                <button class="delete-btn" data-index="${index}">✖</button>
+            </div>
+        `;
+        taskList.appendChild(li);
+    });
+    updateCounter();
+}
+
+// Add Task
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const taskText = input.value.trim();
+    if (!taskText) return;
+
+    tasks.push({ text: taskText, completed: false });
+    saveTasks();
+    renderTasks();
+    addSound.play();
+    input.value = "";
+});
+
+// Event Delegation
+taskList.addEventListener("click", function(e) {
+    const index = e.target.dataset.index;
+    if (e.target.classList.contains("complete-btn")) {
+        tasks[index].completed = !tasks[index].completed;
+        saveTasks();
+        renderTasks();
+        completeSound.play();
+    }
+
+    if (e.target.classList.contains("delete-btn")) {
+        tasks.splice(index, 1);
+        saveTasks();
+        renderTasks();
+        deleteSound.play();
+    }
+});
+
+// Dark Mode Toggle
+darkModeBtn.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+});
+
+// Initial Render
+renderTasks();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Calculator</title>
+
+<style>
+body{
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    transition:0.4s;
+}
+
+.calculator{
+    background:#111;
+    padding:20px;
+    border-radius:20px;
+    box-shadow:0 0 25px rgba(0,0,0,0.6);
+    width:320px;
+}
+
+.display{
+    background:#000;
+    color:#00ffcc;
+    font-size:28px;
+    padding:15px;
+    border-radius:12px;
+    text-align:right;
+    overflow-x:auto;
+    margin-bottom:10px;
+}
+
+.history{
+    color:#aaa;
+    font-size:14px;
+    height:40px;
+    overflow-y:auto;
+    margin-bottom:10px;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+}
+
+button{
+    padding:15px;
+    font-size:18px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.number{
+    background:#222;
+    color:white;
+}
+
+.operator{
+    background:#ff9800;
+    color:white;
+}
+
+.equal{
+    background:#00c853;
+    color:white;
+    grid-column: span 2;
+}
+
+.clear{
+    background:#f44336;
+    color:white;
+}
+
+.toggle{
+    margin-top:10px;
+    width:100%;
+    background:#673ab7;
+    color:white;
+}
+
+.light-mode{
+    background:linear-gradient(135deg,#ffecd2,#fcb69f);
+}
+
+.light-mode .calculator{
+    background:white;
+}
+
+.light-mode .display{
+    background:#eee;
+    color:#000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+    <div class="history" id="history"></div>
+    <div class="display" id="display">0</div>
+
+    <div class="buttons">
+        <button class="clear">C</button>
+        <button class="operator">%</button>
+        <button class="operator">⌫</button>
+        <button class="operator">/</button>
+
+        <button class="number">7</button>
+        <button class="number">8</button>
+        <button class="number">9</button>
+        <button class="operator">*</button>
+
+        <button class="number">4</button>
+        <button class="number">5</button>
+        <button class="number">6</button>
+        <button class="operator">-</button>
+
+        <button class="number">1</button>
+        <button class="number">2</button>
+        <button class="number">3</button>
+        <button class="operator">+</button>
+
+        <button class="number">0</button>
+        <button class="number">.</button>
+        <button class="equal">=</button>
+    </div>
+
+    <button class="toggle">Toggle Dark/Light</button>
+</div>
+
+<script>
+const display = document.getElementById("display");
+const history = document.getElementById("history");
+const buttons = document.querySelectorAll("button");
+
+let currentInput = "";
+
+function updateDisplay(){
+    display.textContent = currentInput || "0";
+}
+
+function calculate(){
+    try{
+        let result = eval(currentInput);
+        history.textContent = currentInput + " = " + result;
+        currentInput = result.toString();
+        updateDisplay();
+    }catch{
+        display.textContent = "Error";
+        currentInput="";
+    }
+}
+
+buttons.forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+        let value = btn.textContent;
+
+        if(value==="C"){
+            currentInput="";
+        }
+        else if(value==="⌫"){
+            currentInput=currentInput.slice(0,-1);
+        }
+        else if(value==="="){
+            calculate();
+            return;
+        }
+        else if(value==="Toggle Dark/Light"){
+            document.body.classList.toggle("light-mode");
+            return;
+        }
+        else{
+            currentInput+=value;
+        }
+
+        updateDisplay();
+    });
+});
+
+document.addEventListener("keydown",(e)=>{
+    if("0123456789+-*/.%".includes(e.key)){
+        currentInput+=e.key;
+        updateDisplay();
+    }
+    else if(e.key==="Enter"){
+        calculate();
+    }
+    else if(e.key==="Backspace"){
+        currentInput=currentInput.slice(0,-1);
+        updateDisplay();
+    }
+    else if(e.key==="Escape"){
+        currentInput="";
+        updateDisplay();
+    }
+});
+</script>
+
+</body>
+</html>

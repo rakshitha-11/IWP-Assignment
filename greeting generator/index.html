@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Greetings Card Generator</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Pacifico&family=Playfair+Display&display=swap" rel="stylesheet">
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:'Poppins', sans-serif;
+    }
+
+    body{
+        min-height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background:linear-gradient(135deg,#667eea,#764ba2);
+        padding:20px;
+    }
+
+    .container{
+        display:flex;
+        flex-wrap:wrap;
+        gap:30px;
+        max-width:1200px;
+        width:100%;
+    }
+
+    .controls{
+        flex:1;
+        background:rgba(255,255,255,0.15);
+        backdrop-filter:blur(10px);
+        padding:25px;
+        border-radius:20px;
+        box-shadow:0 8px 25px rgba(0,0,0,0.3);
+        color:white;
+    }
+
+    .controls h2{
+        margin-bottom:20px;
+        font-weight:600;
+    }
+
+    .controls label{
+        display:block;
+        margin-top:15px;
+        margin-bottom:5px;
+        font-size:14px;
+    }
+
+    .controls input,
+    .controls select,
+    .controls textarea{
+        width:100%;
+        padding:8px;
+        border:none;
+        border-radius:8px;
+        outline:none;
+    }
+
+    .controls textarea{
+        resize:none;
+        height:60px;
+    }
+
+    .controls button{
+        margin-top:15px;
+        padding:10px;
+        border:none;
+        border-radius:10px;
+        cursor:pointer;
+        font-weight:bold;
+        transition:0.3s;
+    }
+
+    .generate-btn{
+        background:#00f2fe;
+        color:#000;
+    }
+
+    .download-btn{
+        background:#43e97b;
+        color:#000;
+    }
+
+    .reset-btn{
+        background:#ff6a6a;
+        color:white;
+    }
+
+    .controls button:hover{
+        transform:scale(1.05);
+    }
+
+    .card-preview{
+        flex:1;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+    }
+
+    .card{
+        width:350px;
+        height:500px;
+        border-radius:20px;
+        padding:20px;
+        text-align:center;
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        align-items:center;
+        box-shadow:0 15px 40px rgba(0,0,0,0.4);
+        transition:all 0.5s ease;
+        position:relative;
+        overflow:hidden;
+    }
+
+    .card h1{
+        font-size:28px;
+        margin-bottom:10px;
+    }
+
+    .card p{
+        font-size:18px;
+    }
+
+    .emoji{
+        font-size:50px;
+        margin-top:15px;
+    }
+
+    .animated{
+        animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow{
+        from{
+            box-shadow:0 0 10px #fff,0 0 20px #ff00ff;
+        }
+        to{
+            box-shadow:0 0 20px #00ffff,0 0 40px #ff00ff;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Controls -->
+    <div class="controls">
+        <h2>Customize Your Card 🎨</h2>
+
+        <label>Recipient Name</label>
+        <input type="text" id="name" placeholder="Enter name">
+
+        <label>Message</label>
+        <textarea id="message" placeholder="Enter your message"></textarea>
+
+        <label>Text Color</label>
+        <input type="color" id="textColor" value="#ffffff">
+
+        <label>Background Color</label>
+        <input type="color" id="bgColor" value="#ff758c">
+
+        <label>Choose Font</label>
+        <select id="fontStyle">
+            <option value="Poppins">Poppins</option>
+            <option value="Pacifico">Pacifico</option>
+            <option value="Playfair Display">Playfair Display</option>
+        </select>
+
+        <label>Choose Emoji</label>
+        <select id="emoji">
+            <option value="🎉">🎉</option>
+            <option value="❤️">❤️</option>
+            <option value="🎂">🎂</option>
+            <option value="🌸">🌸</option>
+            <option value="✨">✨</option>
+        </select>
+
+        <label>
+            <input type="checkbox" id="animationToggle"> Enable Glow Animation
+        </label>
+
+        <button class="generate-btn" onclick="generateCard()">Generate Card</button>
+        <button class="download-btn" onclick="downloadCard()">Download Card</button>
+        <button class="reset-btn" onclick="resetCard()">Reset</button>
+    </div>
+
+    <!-- Card Preview -->
+    <div class="card-preview">
+        <div class="card" id="card">
+            <h1 id="cardName">Your Name</h1>
+            <p id="cardMessage">Your message will appear here.</p>
+            <div class="emoji" id="cardEmoji">🎉</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- html2canvas CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+
+function generateCard(){
+    const name = document.getElementById("name").value || "Dear Friend";
+    const message = document.getElementById("message").value || "Wishing you happiness!";
+    const textColor = document.getElementById("textColor").value;
+    const bgColor = document.getElementById("bgColor").value;
+    const fontStyle = document.getElementById("fontStyle").value;
+    const emoji = document.getElementById("emoji").value;
+    const animation = document.getElementById("animationToggle").checked;
+
+    const card = document.getElementById("card");
+
+    document.getElementById("cardName").innerText = name;
+    document.getElementById("cardMessage").innerText = message;
+    document.getElementById("cardEmoji").innerText = emoji;
+
+    card.style.background = `linear-gradient(135deg, ${bgColor}, #00000055)`;
+    card.style.color = textColor;
+    card.style.fontFamily = fontStyle;
+
+    if(animation){
+        card.classList.add("animated");
+    } else {
+        card.classList.remove("animated");
+    }
+}
+
+function downloadCard(){
+    html2canvas(document.getElementById("card")).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "greeting-card.png";
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+}
+
+function resetCard(){
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
